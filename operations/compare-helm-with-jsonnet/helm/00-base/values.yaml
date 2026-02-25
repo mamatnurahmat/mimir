@@ -1,0 +1,32 @@
+chunks-cache:
+    enabled: true
+index-cache:
+    enabled: true
+metadata-cache:
+    enabled: true
+results-cache:
+    enabled: true
+minio:
+    enabled: false
+nginx:
+    enabled: false
+rbac:
+    create: false
+    pspEnabled: false
+serviceAccount:
+    create: false
+
+# To be updated in https://github.com/grafana/mimir/issues/2922
+rollout_operator:
+  enabled: false
+ingester:
+  zoneAwareReplication:
+    enabled: false
+  resources:
+    requests:
+      # request the same as jsonnet, so that the derived GOMAXPROCS are the same
+      cpu: 4
+      memory: 15Gi
+store_gateway:
+  zoneAwareReplication:
+    enabled: false

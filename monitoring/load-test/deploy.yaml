@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stress-test-app
+  namespace: monitoring
+  labels:
+    app: stress-test
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stress-test
+  template:
+    metadata:
+      labels:
+        app: stress-test
+    spec:
+      containers:
+      - name: stress-container
+        image: polinux/stress
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "2"
+        command: ["/bin/sh"]
+        args:
+          - -c
+          - |
+            echo "Container ready for stress testing..."
+            tail -f /dev/null
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stress-test-svc
+  namespace: monitoring
+spec:
+  selector:
+    app: stress-test
+  ports:
+  - port: 80
+    targetPort: 80

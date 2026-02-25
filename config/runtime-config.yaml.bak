@@ -1,0 +1,23 @@
+# Runtime configuration for per-tenant overrides
+# This file can be updated without restarting Mimir
+
+overrides:
+  # Increased limits for production-qoin tenant
+  "production-qoin":
+    ingestion_rate: 50000  # 5x increase from default 10000
+    ingestion_burst_size: 500000  # 2.5x increase from default 200000
+    max_global_series_per_user: 1000000  # Doubled from 500000 to handle high cardinality
+  
+  # Moderate limits for general-qoin tenant
+  "general-qoin":
+    ingestion_rate: 15000
+    ingestion_burst_size: 300000
+    max_global_series_per_user: 250000
+  
+  # Increased limits for demo tenant
+  "demo":
+    ingestion_rate: 50000  # Same as production-qoin
+    ingestion_burst_size: 500000  # Same as production-qoin
+    max_global_series_per_user: 2000000  # Doubled due to many metrics from various sources
+    max_label_names_per_series: 40  # Increased from default 30
+

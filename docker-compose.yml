@@ -1,0 +1,222 @@
+services:
+
+  grafana:
+    image: grafana/grafana:latest
+    pull_policy: always
+    environment:
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+      - GF_USERS_DEFAULT_THEME=light
+      - GF_LOG_MODE=console
+      - GF_LOG_LEVEL=critical
+      - TZ=Asia/Jakarta
+    volumes:
+      - ./config/grafana-provisioning-dashboards.yaml:/etc/grafana/provisioning/dashboards/provisioning-dashboards.yaml:ro
+      - ./config/grafana-provisioning-datasources.yaml:/etc/grafana/provisioning/datasources/provisioning-datasources.yaml:ro
+      # Custom dashboards folder for additional dashboards
+      # - ./dashboards/pod-dashboard.json:/var/lib/grafana/dashboards/pod-dashboard.json:ro
+      # - ./dashboards/node-dashboard.json:/var/lib/grafana/dashboards/node-dashboard.json:ro
+      # - ./dashboards/node-dashboard-production-ue.json:/var/lib/grafana/dashboards/node-dashboard-production-ue.json:ro
+      # - ./dashboards/pod-dashboard-production-ue.json:/var/lib/grafana/dashboards/pod-dashboard-production-ue.json:ro
+      # - ./dashboards/node-dashboard-staging-qoin.json:/var/lib/grafana/dashboards/node-dashboard-staging-qoin.json:ro
+      # - ./dashboards/pod-dashboard-staging-qoin.json:/var/lib/grafana/dashboards/pod-dashboard-staging-qoin.json:ro
+      # - ./dashboards/node-dashboard-develop-qoin.json:/var/lib/grafana/dashboards/node-dashboard-develop-qoin.json:ro
+      # - ./dashboards/pod-dashboard-develop-qoin.json:/var/lib/grafana/dashboards/pod-dashboard-develop-qoin.json:ro
+      - ./dashboards/pod-dashboard-dynamic.json:/var/lib/grafana/dashboards/pod-dashboard-dynamic.json:ro
+      - ./dashboards/node-dashboard-dynamic.json:/var/lib/grafana/dashboards/node-dashboard-dynamic.json:ro
+      # Explicitly list the dashboards we want to show in the demo. We intentionally exclude dashboards that require
+      # Kubernetes metrics (eg. resources or networking) and other services not available in the demo (eg. Grafana Loki).
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-alertmanager.json:/var/lib/grafana/dashboards/mimir-alertmanager.json:ro
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-compactor.json:/var/lib/grafana/dashboards/mimir-compactor.json:ro
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-object-store.json:/var/lib/grafana/dashboards/mimir-object-store.json:ro
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-overrides.json:/var/lib/grafana/dashboards/mimir-overrides.json:ro
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-queries.json:/var/lib/grafana/dashboards/mimir-queries.json:ro
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-reads.json:/var/lib/grafana/dashboards/mimir-reads.json:ro
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-ruler.json:/var/lib/grafana/dashboards/mimir-ruler.json:ro
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-tenants.json:/var/lib/grafana/dashboards/mimir-tenants.json:ro
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-top-tenants.json:/var/lib/grafana/dashboards/mimir-top-tenants.json:ro
+      - ./operations/mimir-mixin-compiled/dashboards/mimir-writes.json:/var/lib/grafana/dashboards/mimir-writes.json:ro
+    ports:
+      - 9000:3000
+
+  prometheus:
+    image: prom/prometheus:latest
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --log.level=error
+      - --storage.tsdb.path=/prometheus
+      - --web.console.libraries=/usr/share/prometheus/console_libraries
+      - --web.console.templates=/usr/share/prometheus/consoles
+    environment:
+      - TZ=Asia/Jakarta
+    volumes:
+      - ./config/prometheus.yaml:/etc/prometheus/prometheus.yml
+      - ./operations/mimir-mixin-compiled/rules.yaml:/etc/prometheus/rules.yaml
+    depends_on:
+      - "mimir-1"
+      - "mimir-2"
+      - "mimir-3"
+      - "mimir-4"
+      - "mimir-5"
+
+  # prometheus-general-qoin:
+  #   image: prom/prometheus:latest
+  #   command:
+  #     - --config.file=/etc/prometheus/prometheus.yml
+  #     - --log.level=error
+  #     - --storage.tsdb.path=/prometheus
+  #     - --web.console.libraries=/usr/share/prometheus/console_libraries
+  #     - --web.console.templates=/usr/share/prometheus/consoles
+  #   environment:
+  #     - TZ=Asia/Jakarta
+  #   volumes:
+  #     - ./config/prometheus-general-qoin.yaml:/etc/prometheus/prometheus.yml
+  #     - ./operations/mimir-mixin-compiled/rules.yaml:/etc/prometheus/rules.yaml
+  #   depends_on:
+  #     - "mimir-1"
+  #     - "mimir-2"
+  #     - "mimir-3"
+  #     - "mimir-4"
+  #     - "mimir-5"
+
+  # prometheus-production-qoin:
+  #   image: prom/prometheus:latest
+  #   command:
+  #     - --config.file=/etc/prometheus/prometheus.yml
+  #     - --log.level=error
+  #     - --storage.tsdb.path=/prometheus
+  #     - --web.console.libraries=/usr/share/prometheus/console_libraries
+  #     - --web.console.templates=/usr/share/prometheus/consoles
+  #   environment:
+  #     - TZ=Asia/Jakarta
+  #   volumes:
+  #     - ./config/prometheus-production-qoin.yaml:/etc/prometheus/prometheus.yml
+  #     - ./operations/mimir-mixin-compiled/rules.yaml:/etc/prometheus/rules.yaml
+  #   depends_on:
+  #     - "mimir-1"
+  #     - "mimir-2"
+  #     - "mimir-3"
+  #     - "mimir-4"
+  #     - "mimir-5"
+
+  load-balancer:
+    image: nginx:latest
+    environment:
+      - TZ=Asia/Jakarta
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - "mimir-1"
+      - "mimir-2"
+      - "mimir-3"
+      - "mimir-4"
+      - "mimir-5"
+    ports:
+      - 9009:9009
+
+  mimir-1:
+    image: grafana/mimir:latest
+    command: ["-config.file=/etc/mimir.yaml", "-config.expand-env=true"]
+    hostname: mimir-1
+    environment:
+      - TZ=Asia/Jakarta
+      - GOMEMLIMIT=1800MiB
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    env_file:
+      - .env
+    volumes:
+      - ./config/mimir.yaml:/etc/mimir.yaml
+      - ./config/runtime-config.yaml:/etc/runtime-config.yaml
+      - ./config/alertmanager-fallback-config.yaml:/etc/alertmanager-fallback-config.yaml
+      - mimir-1-data:/data
+
+  mimir-2:
+    image: grafana/mimir:latest
+    command: ["-config.file=/etc/mimir.yaml", "-config.expand-env=true"]
+    hostname: mimir-2
+    environment:
+      - TZ=Asia/Jakarta
+      - GOMEMLIMIT=1800MiB
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    env_file:
+      - .env
+    volumes:
+      - ./config/mimir.yaml:/etc/mimir.yaml
+      - ./config/runtime-config.yaml:/etc/runtime-config.yaml
+      - ./config/alertmanager-fallback-config.yaml:/etc/alertmanager-fallback-config.yaml
+      - mimir-2-data:/data
+
+  mimir-3:
+    image: grafana/mimir:latest
+    command: ["-config.file=/etc/mimir.yaml", "-config.expand-env=true"]
+    hostname: mimir-3
+    environment:
+      - TZ=Asia/Jakarta
+      - GOMEMLIMIT=1800MiB
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    env_file:
+      - .env
+    volumes:
+      - ./config/mimir.yaml:/etc/mimir.yaml
+      - ./config/runtime-config.yaml:/etc/runtime-config.yaml
+      - ./config/alertmanager-fallback-config.yaml:/etc/alertmanager-fallback-config.yaml
+      - mimir-3-data:/data
+
+  mimir-4:
+    image: grafana/mimir:latest
+    command: ["-config.file=/etc/mimir.yaml", "-config.expand-env=true"]
+    hostname: mimir-4
+    environment:
+      - TZ=Asia/Jakarta
+      - GOMEMLIMIT=1800MiB
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    env_file:
+      - .env
+    volumes:
+      - ./config/mimir.yaml:/etc/mimir.yaml
+      - ./config/runtime-config.yaml:/etc/runtime-config.yaml
+      - ./config/alertmanager-fallback-config.yaml:/etc/alertmanager-fallback-config.yaml
+      - mimir-4-data:/data
+
+  mimir-5:
+    image: grafana/mimir:latest
+    command: ["-config.file=/etc/mimir.yaml", "-config.expand-env=true"]
+    hostname: mimir-5
+    environment:
+      - TZ=Asia/Jakarta
+      - GOMEMLIMIT=1800MiB
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+    env_file:
+      - .env
+    volumes:
+      - ./config/mimir.yaml:/etc/mimir.yaml
+      - ./config/runtime-config.yaml:/etc/runtime-config.yaml
+      - ./config/alertmanager-fallback-config.yaml:/etc/alertmanager-fallback-config.yaml
+      - mimir-5-data:/data
+
+volumes:
+  mimir-1-data:
+  mimir-2-data:
+  mimir-3-data:
+  mimir-4-data:
+  mimir-5-data:

@@ -1,0 +1,490 @@
+{
+    "__inputs": [],
+    "annotations": {
+        "list": []
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "id": null,
+    "panels": [
+        {
+            "type": "timeseries",
+            "title": "Pod CPU Usage (by pod, node, nodetype)",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "sum by(pod, node) (rate(container_cpu_usage_seconds_total{container!=\"\", image!=\"\", namespace=~\"$namespace\"}[1m]))",
+                    "legendFormat": "{{pod}} ({{node}})",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "cores",
+                    "decimals": 3
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 9,
+                "w": 24,
+                "x": 0,
+                "y": 0
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Pod Memory Usage (by pod, node, nodetype)",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "sum by(pod, node) (container_memory_working_set_bytes{container!=\"\", image!=\"\", namespace=~\"$namespace\"})",
+                    "legendFormat": "{{pod}} ({{node}})",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "bytes",
+                    "decimals": 2
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 9,
+                "w": 24,
+                "x": 0,
+                "y": 9
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "CPU Usage Percentage vs Limit",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "100 * sum by(pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", image!=\"\"}[1m])) / sum by(pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"cpu\"})",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "decimals": 1
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 18
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Memory Usage Percentage vs Limit",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "100 * sum by(pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", image!=\"\"}) / sum by(pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"memory\"})",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "decimals": 1
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 18
+            }
+        },
+        {
+            "type": "table",
+            "title": "Top 5 Pods by CPU Usage (1m rate)",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "topk(5, sum by(pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", image!=\"\"}[1m])))",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "cores",
+                    "decimals": 3
+                }
+            },
+            "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 0,
+                "y": 26
+            },
+            "options": {
+                "showHeader": true
+            }
+        },
+        {
+            "type": "table",
+            "title": "Top 5 Pods by Memory Usage",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "topk(5, sum by(pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", image!=\"\"}))",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "bytes",
+                    "decimals": 2
+                }
+            },
+            "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 12,
+                "y": 26
+            },
+            "options": {
+                "showHeader": true
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "DNS Latency (CoreDNS)",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.99, sum(rate(coredns_dns_request_duration_seconds_bucket{namespace=~\"$namespace\"}[5m])) by (le, pod))",
+                    "legendFormat": "{{pod}} (p99)",
+                    "refId": "A"
+                },
+                {
+                    "expr": "histogram_quantile(0.95, sum(rate(coredns_dns_request_duration_seconds_bucket{namespace=~\"$namespace\"}[5m])) by (le, pod))",
+                    "legendFormat": "{{pod}} (p95)",
+                    "refId": "B"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "s",
+                    "decimals": 4
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 33
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Network Bandwidth - Receive (by pod)",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "sum by(pod) (rate(container_network_receive_bytes_total{namespace=~\"$namespace\", pod!=\"\"}[5m]))",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "binBps",
+                    "decimals": 2
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 33
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Network Bandwidth - Transmit (by pod)",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "sum by(pod) (rate(container_network_transmit_bytes_total{namespace=~\"$namespace\", pod!=\"\"}[5m]))",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "binBps",
+                    "decimals": 2
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 41
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Network I/O Total (Receive + Transmit)",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "sum by(pod) (rate(container_network_receive_bytes_total{namespace=~\"$namespace\", pod!=\"\"}[5m]) + rate(container_network_transmit_bytes_total{namespace=~\"$namespace\", pod!=\"\"}[5m]))",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "binBps",
+                    "decimals": 2
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 41
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Pod Storage Usage (Bytes)",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "sum by(pod) (container_fs_usage_bytes{namespace=~\"$namespace\", container!=\"\", pod!=\"\"})",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "bytes",
+                    "decimals": 2
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 0,
+                "y": 49
+            }
+        },
+        {
+            "type": "timeseries",
+            "title": "Pod Storage Usage (%)",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "100 * sum by(pod) (container_fs_usage_bytes{namespace=~\"$namespace\", container!=\"\", pod!=\"\"}) / sum by(pod) (container_fs_limit_bytes{namespace=~\"$namespace\", container!=\"\", pod!=\"\"})",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "decimals": 1,
+                    "min": 0,
+                    "max": 100
+                }
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "displayMode": "table",
+                    "placement": "bottom"
+                }
+            },
+            "gridPos": {
+                "h": 8,
+                "w": 12,
+                "x": 12,
+                "y": 49
+            }
+        },
+        {
+            "type": "table",
+            "title": "Top 5 Pods by Storage Usage",
+            "datasource": {
+                "type": "prometheus",
+                "uid": "mimir-staging-qoin"
+            },
+            "targets": [
+                {
+                    "expr": "topk(5, sum by(pod) (container_fs_usage_bytes{namespace=~\"$namespace\", container!=\"\", pod!=\"\"}))",
+                    "legendFormat": "{{pod}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "bytes",
+                    "decimals": 2
+                }
+            },
+            "gridPos": {
+                "h": 7,
+                "w": 24,
+                "x": 0,
+                "y": 57
+            },
+            "options": {
+                "showHeader": true
+            }
+        }
+    ],
+    "refresh": "30s",
+    "schemaVersion": 38,
+    "style": "dark",
+    "tags": [
+        "kubernetes",
+        "pod",
+        "cluster",
+        "monitoring"
+    ],
+    "templating": {
+        "list": [
+            {
+                "type": "query",
+                "name": "namespace",
+                "label": "Namespace",
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": "mimir-staging-qoin"
+                },
+                "query": "label_values(kube_pod_info, namespace)",
+                "refresh": 1,
+                "sort": 1,
+                "multi": false,
+                "includeAll": true,
+                "allValue": ".*",
+                "current": {
+                    "selected": true,
+                    "text": "All",
+                    "value": "$__all"
+                }
+            }
+        ]
+    },
+    "time": {
+        "from": "now-15m",
+        "to": "now"
+    },
+    "timezone": "",
+    "title": "Pod Cluster Monitoring (Staging-Qoin)",
+    "uid": "pod-cluster-monitoring-staging-qoin",
+    "version": 1
+}

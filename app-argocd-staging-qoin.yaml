@@ -1,0 +1,66 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus-remote-staging-qoin
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    targetRevision: 25.27.0
+    helm:
+      values: |
+        server:
+          enabled: false
+          persistentVolume:
+            enabled: false
+
+        alertmanager:
+          enabled: false
+          persistentVolume:
+            enabled: false
+
+        nodeExporter:
+          enabled: true
+          podAnnotations:
+            prometheus.io/scrape: "true"
+            prometheus.io/port: "9100"
+          tolerations:
+            - key: "node.kubernetes.io/disk-pressure"
+              operator: "Exists"
+              effect: "NoSchedule"
+            - key: "node.kubernetes.io/memory-pressure"
+              operator: "Exists"
+              effect: "NoSchedule"
+            - key: "node.kubernetes.io/pid-pressure"
+              operator: "Exists"
+              effect: "NoSchedule"
+          nodeSelector:
+            kubernetes.io/os: linux
+
+        pushgateway:
+          enabled: false
+
+        kubeStateMetrics:
+          enabled: true
+          podAnnotations:
+            prometheus.io/scrape: "true"
+            prometheus.io/port: "8080"
+    chart: prometheus
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

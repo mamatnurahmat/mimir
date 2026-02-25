@@ -1,0 +1,245 @@
+{
+    "__inputs": [],
+    "annotations": {
+      "list": []
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "id": null,
+    "panels": [
+      {
+        "type": "timeseries",
+        "title": "Pod CPU Usage (by pod, node, nodetype)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir-production-qoin"
+        },
+        "targets": [
+          {
+            "expr": "sum by(pod, kubernetes_io_hostname, nodetype) (max by(pod, container, job, service, kubernetes_io_hostname, nodetype) (rate(container_cpu_usage_seconds_total{container!=\"\", image!=\"\", namespace=~\"$namespace\"}[1m])))",
+            "legendFormat": "{{pod}} ({{kubernetes_io_hostname}}/{{nodetype}})",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "cores",
+            "decimals": 3
+          }
+        },
+        "options": {
+          "legend": {
+            "showLegend": true,
+            "displayMode": "table",
+            "placement": "bottom"
+          }
+        },
+        "gridPos": {
+          "h": 9,
+          "w": 24,
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Pod Memory Usage (by pod, node, nodetype)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir-production-qoin"
+        },
+        "targets": [
+          {
+            "expr": "sum by(pod, kubernetes_io_hostname, nodetype) (container_memory_working_set_bytes{container!=\"\", image!=\"\", namespace=~\"$namespace\"})",
+            "legendFormat": "{{pod}} ({{kubernetes_io_hostname}}/{{nodetype}})",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes",
+            "decimals": 2
+          }
+        },
+        "options": {
+          "legend": {
+            "showLegend": true,
+            "displayMode": "table",
+            "placement": "bottom"
+          }
+        },
+        "gridPos": {
+          "h": 9,
+          "w": 24,
+          "x": 0,
+          "y": 9
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "CPU Usage Percentage vs Limit",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir-production-qoin"
+        },
+        "targets": [
+          {
+            "expr": "100 * sum by(pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", image!=\"\"}[1m])) / sum by(pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"cpu\"})",
+            "legendFormat": "{{pod}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 1
+          }
+        },
+        "options": {
+          "legend": {
+            "showLegend": true,
+            "displayMode": "table",
+            "placement": "bottom"
+          }
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 0,
+          "y": 18
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Memory Usage Percentage vs Limit",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir-production-qoin"
+        },
+        "targets": [
+          {
+            "expr": "100 * sum by(pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", image!=\"\"}) / sum by(pod) (kube_pod_container_resource_limits{namespace=~\"$namespace\", resource=\"memory\"})",
+            "legendFormat": "{{pod}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "decimals": 1
+          }
+        },
+        "options": {
+          "legend": {
+            "showLegend": true,
+            "displayMode": "table",
+            "placement": "bottom"
+          }
+        },
+        "gridPos": {
+          "h": 8,
+          "w": 12,
+          "x": 12,
+          "y": 18
+        }
+      },
+      {
+        "type": "table",
+        "title": "Top 5 Pods by CPU Usage (1m rate)",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir-production-qoin"
+        },
+        "targets": [
+          {
+            "expr": "topk(5, sum by(pod) (rate(container_cpu_usage_seconds_total{namespace=~\"$namespace\", container!=\"\", image!=\"\"}[1m])))",
+            "legendFormat": "{{pod}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "cores",
+            "decimals": 3
+          }
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 12,
+          "x": 0,
+          "y": 26
+        },
+        "options": {
+          "showHeader": true
+        }
+      },
+      {
+        "type": "table",
+        "title": "Top 5 Pods by Memory Usage",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "mimir-production-qoin"
+        },
+        "targets": [
+          {
+            "expr": "topk(5, sum by(pod) (container_memory_working_set_bytes{namespace=~\"$namespace\", container!=\"\", image!=\"\"}))",
+            "legendFormat": "{{pod}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "bytes",
+            "decimals": 2
+          }
+        },
+        "gridPos": {
+          "h": 7,
+          "w": 12,
+          "x": 12,
+          "y": 26
+        },
+        "options": {
+          "showHeader": true
+        }
+      }
+    ],
+    "refresh": "30s",
+    "schemaVersion": 38,
+    "style": "dark",
+    "tags": ["kubernetes", "mimir", "pod", "cpu", "memory"],
+    "templating": {
+      "list": [
+        {
+          "type": "query",
+          "name": "namespace",
+          "label": "Namespace",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "mimir-production-qoin"
+          },
+          "query": "label_values(kube_pod_info, namespace)",
+          "refresh": 1,
+          "sort": 1,
+          "multi": false,
+          "includeAll": true,
+          "allValue": ".*",
+          "current": {
+            "selected": true,
+            "text": "All",
+            "value": "$__all"
+          }
+        }
+      ]
+    },
+    "time": {
+      "from": "now-15m",
+      "to": "now"
+    },
+    "timezone": "",
+    "title": "Pod CPU & Memory Usage (Mimir - Production-Qoin)",
+    "uid": "pod-cpu-mem-mimir",
+    "version": 2
+  }
+  

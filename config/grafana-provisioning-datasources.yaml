@@ -1,0 +1,176 @@
+apiVersion: 1
+
+datasources:
+  - name: Mimir (Demo)
+    uid: mimir-demo
+    type: prometheus
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/prometheus
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      alertmanagerUid: "alertmanager"
+    secureJsonData:
+      httpHeaderValue1: "demo"
+    isDefault: true
+
+  - name: Mimir (Production-Qoin)
+    uid: mimir-production-qoin
+    type: prometheus
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/prometheus
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      alertmanagerUid: "alertmanager-production-qoin"
+    secureJsonData:
+      httpHeaderValue1: "production-qoin"
+    isDefault: false
+
+  - name: Mimir (General-Qoin)
+    uid: mimir-general-qoin
+    type: prometheus
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/prometheus
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      alertmanagerUid: "alertmanager-general-qoin"
+    secureJsonData:
+      httpHeaderValue1: "general-qoin"
+    isDefault: false
+
+  - name: Mimir Alertmanager (Demo)
+    uid: alertmanager
+    type: alertmanager
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      implementation: "cortex"
+    secureJsonData:
+      httpHeaderValue1: "demo"
+
+  - name: Mimir Alertmanager (Production-Qoin)
+    uid: alertmanager-production-qoin
+    type: alertmanager
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      implementation: "cortex"
+    secureJsonData:
+      httpHeaderValue1: "production-qoin"
+
+  - name: Mimir Alertmanager (General-Qoin)
+    uid: alertmanager-general-qoin
+    type: alertmanager
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      implementation: "cortex"
+    secureJsonData:
+      httpHeaderValue1: "general-qoin"
+
+  - name: Mimir (Production-UE)
+    uid: mimir-production-ue
+    type: prometheus
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/prometheus
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      alertmanagerUid: "alertmanager-production-ue"
+    secureJsonData:
+      httpHeaderValue1: "production-ue"
+    isDefault: false
+
+  - name: Mimir Alertmanager (Production-UE)
+    uid: alertmanager-production-ue
+    type: alertmanager
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      implementation: "cortex"
+    secureJsonData:
+      httpHeaderValue1: "production-ue"
+
+  - name: Mimir (Staging-Qoin)
+    uid: mimir-staging-qoin
+    type: prometheus
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/prometheus
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      alertmanagerUid: "alertmanager-staging-qoin"
+    secureJsonData:
+      httpHeaderValue1: "staging-qoin"
+    isDefault: false
+
+  - name: Mimir Alertmanager (Staging-Qoin)
+    uid: alertmanager-staging-qoin
+    type: alertmanager
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      implementation: "cortex"
+    secureJsonData:
+      httpHeaderValue1: "staging-qoin"
+
+  - name: Mimir (Develop-Qoin)
+    uid: mimir-develop-qoin
+    type: prometheus
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/prometheus
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      alertmanagerUid: "alertmanager-develop-qoin"
+    secureJsonData:
+      httpHeaderValue1: "develop-qoin"
+    isDefault: false
+
+  - name: Mimir Alertmanager (Develop-Qoin)
+    uid: alertmanager-develop-qoin
+    type: alertmanager
+    access: proxy
+    orgId: 1
+    url: http://load-balancer:9009/
+    version: 1
+    editable: true
+    jsonData:
+      httpHeaderName1: "X-Scope-OrgID"
+      implementation: "cortex"
+    secureJsonData:
+      httpHeaderValue1: "develop-qoin"

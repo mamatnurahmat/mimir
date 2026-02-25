@@ -1,0 +1,124 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                  FILE YANG DIBUAT UNTUK DASHBOARD MIMIR                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📁 Directory: /home/ec2-user/mimir-2.17.1/docs/sources/mimir/get-started/play-with-grafana-mimir/
+
+┌─ DOKUMENTASI
+│
+├─ 📄 SUMMARY.md (6.9K)
+│  └─ 🔥 BACA INI DULU! Overview lengkap semua yang sudah dibuat
+│
+├─ 📄 QUICK-START-LOKI-DASHBOARD.md (6.3K)
+│  └─ Panduan quick start dengan 2 cara setup (manual & otomatis)
+│
+├─ 📄 README-MIMIR-DASHBOARD.md (4.1K)
+│  └─ Dokumentasi detail: setup, troubleshooting, query reference
+│
+└─ 📄 FILES-CREATED.txt
+   └─ File tree ini
+
+┌─ SCRIPTS (executable)
+│
+├─ ⚙️ test-mimir-connection.sh (3.8K)
+│  └─ Test koneksi Mimir, verify metrics, check ingestion
+│  └─ Usage: ./test-mimir-connection.sh
+│
+└─ ⚙️ setup-mimir-datasource.sh (7.5K)
+   └─ Setup Grafana datasource otomatis + import dashboard
+   └─ Usage: ./setup-mimir-datasource.sh [GRAFANA_URL] [MIMIR_URL] [ORG_ID]
+
+┌─ DASHBOARDS
+│
+├─ 📊 loki-dash.yaml (49K)
+│  └─ Dashboard ORIGINAL Anda - 22 panels, lengkap!
+│  └─ Format: JSON (walaupun ekstensi .yaml)
+│
+└─ 📊 loki-mimir-dashboard.json (13K)
+   └─ Dashboard sample yang sudah dikonversi (overview panels only)
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ TEST RESULTS (Status saat ini):
+
+   ✓ Mimir running                 - Version 2.17.1
+   ✓ Mimir API accessible          - Ready for queries
+   ✓ Loki metrics available        - 18 instances detected
+   ✓ Data ingestion active         - ~250 KB/sec
+   ✓ Prometheus remote_write OK    - ~4600 samples/sec, no pending
+   ✓ Org ID configured             - demo
+
+═══════════════════════════════════════════════════════════════════════════════
+
+🚀 NEXT STEPS (Pilih salah satu):
+
+┌─ OPTION A: Manual Setup (5 menit) ────────────────────────────────────────┐
+│                                                                            │
+│  1. Rename dashboard:                                                      │
+│     $ cp loki-dash.yaml loki-dash.json                                     │
+│                                                                            │
+│  2. Buka Grafana → Configuration → Data Sources                            │
+│                                                                            │
+│  3. Add/Edit datasource "prometheus":                                      │
+│     - URL: http://193.0.3.231:9009/prometheus                              │
+│     - Header: X-Scope-OrgID = demo                                         │
+│                                                                            │
+│  4. Grafana → Dashboards → Import → Upload loki-dash.json                 │
+│                                                                            │
+│  5. DONE! 🎉                                                               │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+┌─ OPTION B: Automated Setup (2 menit) ─────────────────────────────────────┐
+│                                                                            │
+│  $ cd /home/ec2-user/mimir-2.17.1/docs/sources/mimir/get-started/\        │
+│       play-with-grafana-mimir                                              │
+│                                                                            │
+│  $ ./setup-mimir-datasource.sh                                             │
+│                                                                            │
+│  Follow prompts untuk import dashboard                                     │
+│                                                                            │
+└────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📖 QUICK REFERENCE:
+
+  Test Connection:
+    $ ./test-mimir-connection.sh
+
+  Query Mimir:
+    $ curl -H "X-Scope-OrgID: demo" \
+      --data-urlencode 'query=up{job=~"loki-.*"}' \
+      "http://193.0.3.231:9009/prometheus/api/v1/query"
+
+  List Loki Metrics:
+    $ curl -H "X-Scope-OrgID: demo" \
+      "http://193.0.3.231:9009/prometheus/api/v1/label/__name__/values" | \
+      grep -o '"loki_[^"]*"'
+
+═══════════════════════════════════════════════════════════════════════════════
+
+💡 KEY POINTS:
+
+   • Dashboard loki-dash.yaml sudah SIAP PAKAI dengan Mimir!
+   • Tidak perlu convert/modify dashboard
+   • Hanya perlu update Grafana datasource URL + header
+   • Mimir 100% compatible dengan Prometheus API
+   • Data Anda sudah tersimpan di Mimir dengan org ID "demo"
+
+═══════════════════════════════════════════════════════════════════════════════
+
+📞 NEED HELP?
+
+   1. Baca: SUMMARY.md               - Overview lengkap
+   2. Baca: QUICK-START-*.md         - Setup step-by-step
+   3. Baca: README-MIMIR-*.md        - Troubleshooting guide
+   4. Run:  ./test-mimir-connection.sh - Verify setup
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Created: 2025-10-20
+Purpose: Convert Loki dashboard to work with Mimir datasource
+Status:  ✅ READY TO USE
+

@@ -1,0 +1,70 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prometheus-remote-production-ue
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://prometheus-community.github.io/helm-charts
+    chart: prometheus
+    targetRevision: 25.27.0
+    helm:
+      values: |
+        server:
+          service:
+            type: LoadBalancer
+            loadBalancerIP: 193.6.2.102
+            annotations:
+              metallb.universe.tf/allow-shared-ip: prometheus
+          
+          remoteWrite:
+            - url: "http://193.1.1.9:9009/api/v1/push"
+              headers:
+                X-Scope-OrgID: "production-ue"
+          
+          persistentVolume:
+            enabled: false
+          
+          retention: "2h"
+
+        alertmanager:
+          enabled: false
+
+        nodeExporter:
+          enabled: true
+          tolerations:
+            - key: "node.kubernetes.io/disk-pressure"
+              operator: "Exists"
+              effect: "NoSchedule"
+            - key: "node.kubernetes.io/memory-pressure"
+              operator: "Exists"
+              effect: "NoSchedule"
+            - key: "node.kubernetes.io/pid-pressure"
+              operator: "Exists"
+              effect: "NoSchedule"
+          nodeSelector:
+            kubernetes.io/os: linux
+
+        pushgateway:
+          enabled: true
+
+        kubeStateMetrics:
+          enabled: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m

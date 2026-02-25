@@ -1,0 +1,54 @@
+# Do not use this configuration in production.
+# It is for demonstration purposes only.
+# Run Mimir in single process mode, with all components running in 1 process.
+target: all,alertmanager,overrides-exporter
+
+# Configure Mimir to use Minio as object storage backend.
+common:
+  storage:
+    backend: s3
+    s3:
+      endpoint: ${WASABI_ENDPOINT}
+      region: ${WASABI_REGION}
+      access_key_id: ${WASABI_ACCESS_KEY_ID}
+      secret_access_key: ${WASABI_SECRET_ACCESS_KEY}
+      insecure: false
+      bucket_name: ${WASABI_BUCKET_NAME}
+
+# Blocks storage requires a prefix when using a common object storage bucket.
+blocks_storage:
+  storage_prefix: blocks
+  tsdb:
+    dir: /data/ingester
+
+# Use memberlist, a gossip-based protocol, to enable the 5 Mimir replicas to communicate
+memberlist:
+  join_members: [mimir-1, mimir-2, mimir-3, mimir-4, mimir-5]
+
+ruler:
+  rule_path: /data/ruler
+  alertmanager_url: http://127.0.0.1:8080/alertmanager
+  ring:
+    # Quickly detect unhealthy rulers to speed up the tutorial.
+    heartbeat_period: 2s
+    heartbeat_timeout: 10s
+
+alertmanager:
+  data_dir: /data/alertmanager
+  fallback_config_file: /etc/alertmanager-fallback-config.yaml
+  external_url: http://localhost:9009/alertmanager
+
+server:
+  log_level: warn
+
+# Global limits configuration
+limits:
+  # Default ingestion rate limits for all tenants
+  ingestion_rate: 10000
+  ingestion_burst_size: 200000
+  # Default max series per user
+  max_global_series_per_user: 150000
+
+# Runtime configuration for per-tenant overrides
+runtime_config:
+  file: /etc/runtime-config.yaml
